@@ -70,7 +70,10 @@ export default function MichiganSnowMap({ resorts }: Props) {
             viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
             role="img"
             aria-label={`Modelled snow depth across Michigan, with ${resorts.length} ski areas marked`}
-            onMouseLeave={() => setActive(null)}
+            onPointerLeave={(e) => {
+              if (e.pointerType === "mouse") setActive(null);
+            }}
+            onClick={() => setActive(null)}
           >
             {/* Clip the national raster to the state so a neighbour's snow does
                 not read as Michigan's. */}
@@ -114,10 +117,21 @@ export default function MichiganSnowMap({ resorts }: Props) {
                   tabIndex={0}
                   role="button"
                   aria-label={m.name}
-                  onMouseEnter={show}
+                  /* Touch devices emit synthetic mouse events before click,
+                     so a tap used to fire mouseenter (show) and then click,
+                     which toggled the label straight back off. Hover is gated
+                     to real mice, and click only ever shows: nothing can
+                     cancel it, whatever order the events arrive in. Dismiss is
+                     handled by tapping the map, or moving the mouse away. */
+                  onPointerEnter={(e) => {
+                    if (e.pointerType === "mouse") show();
+                  }}
                   onFocus={show}
                   onBlur={() => setActive(null)}
-                  onClick={() => (isActive ? setActive(null) : show())}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    show();
+                  }}
                 >
                   {/* Generous invisible hit area. The visible dot is only a few
                       pixels across, which is not a finger target. */}
