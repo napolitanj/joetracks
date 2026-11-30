@@ -126,6 +126,14 @@ export default function MichiganSnowMap({ resorts }: Props) {
                   onPointerEnter={(e) => {
                     if (e.pointerType === "mouse") show();
                   }}
+                  /* Touch has to act on pointerdown, not click. Safari spends
+                     the first tap on a hoverable element entering its hover
+                     state and only emits click on the second, so waiting for
+                     click meant every label needed a double tap. pointerdown
+                     fires on the first touch, ahead of that deferral. */
+                  onPointerDown={(e) => {
+                    if (e.pointerType !== "mouse") show();
+                  }}
                   onFocus={show}
                   onBlur={() => setActive(null)}
                   onClick={(e) => {

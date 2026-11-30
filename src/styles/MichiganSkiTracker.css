@@ -724,9 +724,16 @@ a.mst-resort:focus-visible {
   transition: fill 120ms ease;
 }
 
-.mst-map-pin:hover .mst-map-pin-dot,
 .mst-map-pin--active .mst-map-pin-dot {
   fill: #a93c3f;
+}
+
+/* Gated to real pointers. An unconditional :hover here is what tells Safari a
+   pin is hoverable, which makes it swallow the first tap. */
+@media (hover: hover) {
+  .mst-map-pin:hover .mst-map-pin-dot {
+    fill: #a93c3f;
+  }
 }
 
 .mst-map-pin:focus-visible .mst-map-pin-halo {
